@@ -23,25 +23,61 @@ Enter the code for admin.py and models.py
 Execute Django admin and create details for 10 books
 
 ## PROGRAM
+```models.py```
 ```
-from django.contrib import admin
-from django.contrib import admin
-from .models import Car,CarAdmin
-
-admin.site.register(Car, CarAdmin)
 from django.db import models
-from django.contrib import admin
-# Create your models here.
-class  Car(models.Model):
+
+
+class Restaurant(models.Model):
     name = models.CharField(max_length=100)
-    model = models.CharField(max_length=100)
-    year = models.IntegerField()
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-class CarAdmin(admin.ModelAdmin):
-    list_display = ('name', 'model', 'year', 'price')
+
+    def __str__(self):
+        return self.name
+
+
+class FoodItem(models.Model):
+    name = models.CharField(max_length=100)
+    restaurant = models.ForeignKey(Restaurant, on_delete=models.CASCADE)
+    price = models.DecimalField(max_digits=8, decimal_places=2)
+    is_available = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.name
+
+
+class Order(models.Model):
+    customer_name = models.CharField(max_length=100)
+    food_item = models.ForeignKey(FoodItem, on_delete=models.CASCADE)
+    quantity = models.IntegerField(default=1)
+    total_price = models.DecimalField(max_digits=8, decimal_places=2)
+
+    def __str__(self):
+        return f"{self.customer_name} - {self.food_item.name}"
+```
+```admin.py```
+```from django.contrib import admin
+from .models import Restaurant, FoodItem, Order
+
+
+class RestaurantAdmin(admin.ModelAdmin):
+    list_display = ("name",)
+
+
+class FoodItemAdmin(admin.ModelAdmin):
+    list_display = ("name", "restaurant", "price", "is_available")
+
+
+class OrderAdmin(admin.ModelAdmin):
+    list_display = ("customer_name", "food_item", "quantity", "total_price")
+
+
+admin.site.register(Restaurant, RestaurantAdmin)
+admin.site.register(FoodItem, FoodItemAdmin)
+admin.site.register(Order, OrderAdmin)
 ```
 ## OUTPUT
-<img width="1600" height="842" alt="WhatsApp Image 2026-12-02 at 10 04 35 AM" src="https://github.com/user-attachments/assets/ba3a848b-9115-4e02-9e22-ee0bc0bc429f" />
+<img width="1424" height="748" alt="image" src="https://github.com/user-attachments/assets/07955f94-b390-4c36-9277-07e0e2c2fc0d" />
+
 
 
 
